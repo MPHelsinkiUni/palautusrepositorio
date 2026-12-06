@@ -13,6 +13,12 @@ class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._komennot = {
+            Komento.SUMMA: lambda arvo: self._sovelluslogiikka.plus(arvo),
+            Komento.EROTUS: lambda arvo: self._sovelluslogiikka.miinus(arvo),
+            Komento.NOLLAUS: lambda: self._sovelluslogiikka.nollaa(),
+            Komento.KUMOA: lambda: self._sovelluslogiikka.kumoa(),
+        }
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -62,15 +68,11 @@ class Kayttoliittyma:
         except Exception:
             pass
 
-        if komento == Komento.SUMMA:
-            self._sovelluslogiikka.plus(arvo)
-        elif komento == Komento.EROTUS:
-            self._sovelluslogiikka.miinus(arvo)
-        elif komento == Komento.NOLLAUS:
-            self._sovelluslogiikka.nollaa()
-        elif komento == Komento.KUMOA:
-            pass
-
+        if komento in (Komento.SUMMA, Komento.EROTUS):
+            self._komennot[komento](arvo)
+        else:
+            self._komennot[komento]()  
+        
         self._kumoa_painike["state"] = constants.NORMAL
 
         if self._sovelluslogiikka.arvo() == 0:
