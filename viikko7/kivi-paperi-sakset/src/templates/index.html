@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-paperi-sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Kivi-paperi-sakset</h1>
+        <p>Valitse pelimuoto.</p>
+        <form action="{{ url_for('start') }}" method="post" class="mode-grid">
+            <button type="submit" name="mode" value="a">Ihmistä vastaan</button>
+            <button type="submit" name="mode" value="b">Tekoälyä vastaan</button>
+            <button type="submit" name="mode" value="c">Parannettua tekoälyä vastaan</button>
+        </form>
+    </main>
+</body>
+</html>

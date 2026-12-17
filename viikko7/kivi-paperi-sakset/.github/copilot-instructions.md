@@ -7,17 +7,24 @@ Run commands from this project directory. This is a uv project.
 ```bash
 uv sync
 uv run python src/index.py
+uv run python src/app.py
+uv run python -m unittest tests/test_app.py
 ```
 
 The project requires Python 3.14, as configured in `pyproject.toml` and `.python-version`.
 
-There is currently no test suite or configured lint/test dependency. Do not report a test or lint command as available unless tooling is added to the project.
+The web UI is served by Flask in debug mode at `http://127.0.0.1:5000` when `src/app.py` is run directly.
+
+Run the complete test suite with `uv run python -m unittest discover -s tests`. A single test module can be run with `uv run python -m unittest tests/test_app.py`.
 
 ## Architecture
 
 This is a small interactive Python application for rock-paper-scissors.
 
 - `src/index.py` owns the console menu and selects a game mode.
+- `src/app.py` creates the Flask application and keeps score and move history in the browser session.
+- `src/templates/` contains Jinja pages for mode selection and play.
+- `src/static/style.css` styles the web UI.
 - `src/factory.py` maps menu choices (`a`, `b`, `c`) to game classes.
 - `src/kps_template.py` provides the shared game loop through `KPSTemplate`.
 - `src/kps_pelaaja_vs_pelaaja.py`, `src/kps_tekoaly.py`, and `src/kps_parempi_tekoaly.py` are concrete game variants.

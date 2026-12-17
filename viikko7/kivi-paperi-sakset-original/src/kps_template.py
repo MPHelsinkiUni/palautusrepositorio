@@ -4,6 +4,7 @@ from tuomari import Tuomari
 
 class KPSTemplate(ABC):
     def pelaa(self):
+        self._aloita()
         tuomari = Tuomari()
 
         ekan_siirto = self._ensimmaisen_siirto()
