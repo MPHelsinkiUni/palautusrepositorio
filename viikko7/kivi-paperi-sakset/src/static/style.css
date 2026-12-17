@@ -1,8 +1,8 @@
 :root {
     color-scheme: light;
     font-family: system-ui, sans-serif;
-    background: #f4f6f8;
-    color: #172033;
+    background: #fff5f5;
+    color: #4a0d18;
 }
 
 body {
@@ -38,7 +38,7 @@ body {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.75rem;
-    border: 1px solid #ccd3dc;
+    border: 1px solid #d9a0a7;
     border-radius: 0.75rem;
     padding: 1rem;
 }
@@ -50,12 +50,12 @@ body {
     gap: 0.4rem;
     min-height: 3rem;
     border-radius: 0.75rem;
-    background: #e8edf5;
+    background: #f7dede;
     cursor: pointer;
 }
 
 .move-form label:has(input:checked) {
-    background: #2457c5;
+    background: #800020;
     color: white;
 }
 
@@ -67,7 +67,7 @@ button {
     min-height: 3rem;
     border: 0;
     border-radius: 0.75rem;
-    background: #2457c5;
+    background: #c62828;
     color: white;
     font: inherit;
     font-weight: 700;
@@ -75,13 +75,13 @@ button {
 }
 
 button:hover {
-    background: #1a438f;
+    background: #800020;
 }
 
 button.secondary {
     min-height: 2.5rem;
     padding: 0 1rem;
-    background: #64748b;
+    background: #800020;
 }
 
 .scoreboard {
@@ -98,7 +98,7 @@ button.secondary {
     border-radius: 0.75rem;
     background: white;
     padding: 1rem;
-    box-shadow: 0 2px 8px rgb(23 32 51 / 8%);
+    box-shadow: 0 2px 8px rgb(128 0 32 / 12%);
 }
 
 .scoreboard strong {
@@ -117,9 +117,9 @@ button.secondary {
 }
 
 .game-over {
-    border: 2px solid #2457c5;
+    border: 2px solid #800020;
     border-radius: 0.75rem;
-    background: #e8edf5;
+    background: #f7dede;
     padding: 1rem;
     text-align: center;
     font-size: 1.25rem;
