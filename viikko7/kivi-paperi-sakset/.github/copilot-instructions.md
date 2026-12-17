@@ -9,6 +9,8 @@ uv sync
 uv run python src/index.py
 uv run python src/app.py
 uv run python -m unittest tests/test_app.py
+uv run robot src/tests/web_ui.robot
+uv run robot -t "Human Game Records A Win" src/tests/web_ui.robot
 ```
 
 The project requires Python 3.14, as configured in `pyproject.toml` and `.python-version`.

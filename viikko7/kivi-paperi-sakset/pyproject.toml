@@ -5,4 +5,5 @@ description = ""
 requires-python = ">=3.14"
 dependencies = [
     "flask>=3.1.2",
+    "robotframework>=7.4",
 ]
