@@ -1,6 +1,9 @@
 class Tekoaly:
     def __init__(self):
-        self._siirto = 0
+        self.nollaa()
+
+    def nollaa(self, siirto=0):
+        self._siirto = siirto % 3
 
     def anna_siirto(self):
         self._siirto = self._siirto + 1

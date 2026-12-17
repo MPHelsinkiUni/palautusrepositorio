@@ -1,4 +1,8 @@
-from flask import Flask, redirect, render_template, request, session, url_for
+import hmac
+import os
+import secrets
+
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 
 from tekoaly import Tekoaly
 from tekoaly_parannettu import TekoalyParannettu
@@ -7,14 +11,15 @@ from tuomari import Tuomari
 
 VALID_MOVES = ("k", "p", "s")
 MOVE_NAMES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-LEAD_TO_END_GAME = 2
-MIN_WINS_TO_END_GAME = 3
 
 
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
-        SECRET_KEY="kivi-paperi-sakset-development-key",
+        SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",
     )
     if test_config:
         app.config.update(test_config)
@@ -33,6 +38,17 @@ def create_app(test_config=None):
     def ensure_state():
         if "mode" not in session:
             reset_game()
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_hex(32)
+
+    def validate_csrf():
+        ensure_state()
+        supplied_token = request.form.get("csrf_token")
+        if not supplied_token or not hmac.compare_digest(
+            supplied_token,
+            session["csrf_token"],
+        ):
+            abort(400)
 
     def move_name(move):
         return MOVE_NAMES.get(move, move)
@@ -52,12 +68,10 @@ def create_app(test_config=None):
             "second_move": move_name(second_move),
         }
 
-        if tuomari.ekan_pisteet >= MIN_WINS_TO_END_GAME and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= LEAD_TO_END_GAME:
+        winner = tuomari.voittaja()
+        if winner:
             session["game_over"] = True
-            session["winner"] = "first"
-        elif tuomari.tokan_pisteet >= MIN_WINS_TO_END_GAME and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= LEAD_TO_END_GAME:
-            session["game_over"] = True
-            session["winner"] = "second"
+            session["winner"] = winner
         session.modified = True
 
     @app.route("/", methods=["GET"])
@@ -65,7 +79,7 @@ def create_app(test_config=None):
         ensure_state()
         mode = session["mode"]
         if mode is None:
-            return render_template("index.html")
+            return render_template("index.html", csrf_token=session["csrf_token"])
 
         return render_template(
             "game.html",
@@ -77,13 +91,14 @@ def create_app(test_config=None):
             last_round=session["last_round"],
             error=session["error"],
             move_names=MOVE_NAMES,
+            csrf_token=session["csrf_token"],
             game_over=session["game_over"],
             winner=session["winner"],
         )
 
     @app.route("/start", methods=["POST"])
     def start():
-        ensure_state()
+        validate_csrf()
         mode = request.form.get("mode")
         if mode not in ("a", "b", "c"):
             session["error"] = "Tuntematon pelivalinta."
@@ -95,7 +110,7 @@ def create_app(test_config=None):
 
     @app.route("/play", methods=["POST"])
     def play():
-        ensure_state()
+        validate_csrf()
         mode = session["mode"]
         if mode is None:
             return redirect(url_for("index"))
@@ -121,7 +136,7 @@ def create_app(test_config=None):
 
             if mode == "b":
                 ai = Tekoaly()
-                ai._siirto = len(session["history"]) % 3
+                ai.nollaa(len(session["history"]))
                 second_move = ai.anna_siirto()
             else:
                 ai = TekoalyParannettu(10)
@@ -136,6 +151,7 @@ def create_app(test_config=None):
 
     @app.route("/reset", methods=["POST"])
     def reset():
+        validate_csrf()
         reset_game()
         return redirect(url_for("index"))
 
@@ -146,4 +162,4 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

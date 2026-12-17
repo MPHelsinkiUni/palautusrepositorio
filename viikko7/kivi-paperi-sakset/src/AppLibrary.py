@@ -47,14 +47,19 @@ class AppLibrary:
         if mode_value is None:
             raise AssertionError(f"Unknown game mode: {mode}")
 
+        csrf_token = self._csrf_token()
         response = self.client.post(
             "/start",
-            data={"mode": mode_value},
+            data={"mode": mode_value, "csrf_token": csrf_token},
         )
         if response.status_code != 302:
             raise AssertionError(
                 f"Starting a game returned HTTP {response.status_code}"
             )
+
+    def _csrf_token(self):
+        with self.client.session_transaction() as game_session:
+            return game_session["csrf_token"]
 
     def play_human_round(self, first_move, second_move):
         move_values = {
@@ -78,6 +83,7 @@ class AppLibrary:
             data={
                 "first_move": first_value,
                 "second_move": second_value,
+                "csrf_token": self._csrf_token(),
             },
         )
         if response.status_code != 302:
@@ -101,7 +107,7 @@ class AppLibrary:
 
         response = self.client.post(
             "/play",
-            data={"move": move_value},
+            data={"move": move_value, "csrf_token": self._csrf_token()},
         )
         if response.status_code != 302:
             raise AssertionError(
@@ -111,7 +117,7 @@ class AppLibrary:
     def play_invalid_move(self):
         response = self.client.post(
             "/play",
-            data={"move": "invalid"},
+            data={"move": "invalid", "csrf_token": self._csrf_token()},
         )
         if response.status_code != 302:
             raise AssertionError(
@@ -119,7 +125,10 @@ class AppLibrary:
             )
 
     def reset_game(self):
-        response = self.client.post("/reset")
+        response = self.client.post(
+            "/reset",
+            data={"csrf_token": self._csrf_token()},
+        )
         if response.status_code != 302:
             raise AssertionError(
                 f"Resetting the game returned HTTP {response.status_code}"
