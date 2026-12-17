@@ -7,7 +7,8 @@ from tuomari import Tuomari
 
 VALID_MOVES = ("k", "p", "s")
 MOVE_NAMES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-WINS_TO_END_GAME = 5
+LEAD_TO_END_GAME = 2
+MIN_WINS_TO_END_GAME = 3
 
 
 def create_app(test_config=None):
@@ -51,10 +52,10 @@ def create_app(test_config=None):
             "second_move": move_name(second_move),
         }
 
-        if tuomari.ekan_pisteet >= WINS_TO_END_GAME:
+        if tuomari.ekan_pisteet >= MIN_WINS_TO_END_GAME and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= LEAD_TO_END_GAME:
             session["game_over"] = True
             session["winner"] = "first"
-        elif tuomari.tokan_pisteet >= WINS_TO_END_GAME:
+        elif tuomari.tokan_pisteet >= MIN_WINS_TO_END_GAME and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= LEAD_TO_END_GAME:
             session["game_over"] = True
             session["winner"] = "second"
         session.modified = True

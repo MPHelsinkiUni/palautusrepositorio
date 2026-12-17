@@ -47,14 +47,22 @@ Reset Returns To Mode Selection
     Reset Game
     Page Should Contain    Valitse pelimuoto.
 
-Human Game Ends At Five Wins
+Human Game Ends At Three Wins With Two Point Lead
     Reset Game
     Start Game    human
     Play Human Round    rock    scissors
     Play Human Round    rock    scissors
     Play Human Round    rock    scissors
-    Play Human Round    rock    scissors
-    Play Human Round    rock    scissors
-    Score Should Be    5    0    0
+    Score Should Be    3    0    0
     Page Should Contain    Peli päättyi
-    Page Should Contain    Pelaaja 1 voitti viidellä voitolla
+    Page Should Contain    Pelaaja 1 voitti
+
+Second Player Wins At Three Wins With Two Point Lead
+    Reset Game
+    Start Game    human
+    Play Human Round    rock    paper
+    Play Human Round    rock    paper
+    Play Human Round    rock    paper
+    Score Should Be    0    0    3
+    Page Should Contain    Peli päättyi
+    Page Should Contain    Pelaaja 2 voitti
