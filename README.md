@@ -8,3 +8,4 @@ This is new feature
 
 One.
 Two.
+Three.
