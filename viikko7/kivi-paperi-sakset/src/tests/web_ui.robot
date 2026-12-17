@@ -46,3 +46,15 @@ Reset Returns To Mode Selection
     Start Game    human
     Reset Game
     Page Should Contain    Valitse pelimuoto.
+
+Human Game Ends At Five Wins
+    Reset Game
+    Start Game    human
+    Play Human Round    rock    scissors
+    Play Human Round    rock    scissors
+    Play Human Round    rock    scissors
+    Play Human Round    rock    scissors
+    Play Human Round    rock    scissors
+    Score Should Be    5    0    0
+    Page Should Contain    Peli päättyi
+    Page Should Contain    Pelaaja 1 voitti viidellä voitolla

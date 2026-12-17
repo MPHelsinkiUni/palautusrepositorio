@@ -3,6 +3,8 @@ from tuomari import Tuomari
 
 
 class KPSTemplate(ABC):
+    VOITOT_LOPETA_PELIN = 5
+
     def pelaa(self):
         self._aloita()
         tuomari = Tuomari()
@@ -10,7 +12,12 @@ class KPSTemplate(ABC):
         ekan_siirto = self._ensimmaisen_siirto()
         tokan_siirto = self._toisen_siirto(ekan_siirto)
 
-        while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
+        while (
+            self._onko_ok_siirto(ekan_siirto)
+            and self._onko_ok_siirto(tokan_siirto)
+            and tuomari.ekan_pisteet < self.VOITOT_LOPETA_PELIN
+            and tuomari.tokan_pisteet < self.VOITOT_LOPETA_PELIN
+        ):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
 
@@ -20,6 +27,10 @@ class KPSTemplate(ABC):
 
         print("Kiitos!")
         print(tuomari)
+        if tuomari.ekan_pisteet >= self.VOITOT_LOPETA_PELIN:
+            print("Ensimmäinen pelaaja voitti viidellä voitolla!")
+        elif tuomari.tokan_pisteet >= self.VOITOT_LOPETA_PELIN:
+            print("Toinen pelaaja voitti viidellä voitolla!")
 
     def _aloita(self):
         pass

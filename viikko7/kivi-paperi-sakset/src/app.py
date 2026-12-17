@@ -7,6 +7,7 @@ from tuomari import Tuomari
 
 VALID_MOVES = ("k", "p", "s")
 MOVE_NAMES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+WINS_TO_END_GAME = 5
 
 
 def create_app(test_config=None):
@@ -25,6 +26,8 @@ def create_app(test_config=None):
         session["history"] = []
         session["last_round"] = None
         session["error"] = None
+        session["game_over"] = False
+        session["winner"] = None
 
     def ensure_state():
         if "mode" not in session:
@@ -47,6 +50,13 @@ def create_app(test_config=None):
             "first_move": move_name(first_move),
             "second_move": move_name(second_move),
         }
+
+        if tuomari.ekan_pisteet >= WINS_TO_END_GAME:
+            session["game_over"] = True
+            session["winner"] = "first"
+        elif tuomari.tokan_pisteet >= WINS_TO_END_GAME:
+            session["game_over"] = True
+            session["winner"] = "second"
         session.modified = True
 
     @app.route("/", methods=["GET"])
@@ -66,6 +76,8 @@ def create_app(test_config=None):
             last_round=session["last_round"],
             error=session["error"],
             move_names=MOVE_NAMES,
+            game_over=session["game_over"],
+            winner=session["winner"],
         )
 
     @app.route("/start", methods=["POST"])
@@ -85,6 +97,8 @@ def create_app(test_config=None):
         ensure_state()
         mode = session["mode"]
         if mode is None:
+            return redirect(url_for("index"))
+        if session["game_over"]:
             return redirect(url_for("index"))
 
         session["error"] = None

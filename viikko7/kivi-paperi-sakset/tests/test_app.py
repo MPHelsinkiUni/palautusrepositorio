@@ -52,6 +52,39 @@ class AppTest(unittest.TestCase):
             self.assertEqual(game_session["ekan_pisteet"], 0)
             self.assertEqual(game_session["tokan_pisteet"], 0)
 
+    def test_human_game_ends_at_five_first_player_wins(self):
+        self.client.post("/start", data={"mode": "a"})
+
+        for _ in range(5):
+            self.client.post(
+                "/play",
+                data={"first_move": "k", "second_move": "s"},
+            )
+
+        response = self.client.get("/")
+        self.assertIn("Peli päättyi".encode(), response.data)
+        self.assertIn("Pelaaja 1 voitti viidellä voitolla".encode(), response.data)
+        with self.client.session_transaction() as game_session:
+            self.assertTrue(game_session["game_over"])
+            self.assertEqual(game_session["ekan_pisteet"], 5)
+
+    def test_round_is_not_counted_after_game_over(self):
+        self.client.post("/start", data={"mode": "a"})
+
+        for _ in range(5):
+            self.client.post(
+                "/play",
+                data={"first_move": "k", "second_move": "p"},
+            )
+
+        self.client.post(
+            "/play",
+            data={"first_move": "k", "second_move": "p"},
+        )
+
+        with self.client.session_transaction() as game_session:
+            self.assertEqual(game_session["tokan_pisteet"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

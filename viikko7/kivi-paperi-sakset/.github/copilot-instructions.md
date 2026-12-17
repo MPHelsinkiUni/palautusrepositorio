@@ -44,6 +44,7 @@ The game loop is centered on `KPSTemplate.pelaa()`: it creates `Tuomari`, obtain
 - `_ensimmaisen_siirto()` is overridable for move input, and `_aloita()` and `_paivita()` are hook points.
 - Preserve Finnish class and method names and the existing console prompt style when extending the application.
 - The game mode factory raises `ValueError` for an unknown type and should remain the dispatch point for new modes.
+- Each game ends immediately when either side reaches five wins; ties do not count toward the limit.
 - The existing code must be reused as much as possible, and the game logic must not be reimplemented
 - If you are using a Mac, the application must not use port 5000, which is reserved on Macs
 
